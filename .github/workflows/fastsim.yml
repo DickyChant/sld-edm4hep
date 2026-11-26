@@ -1,0 +1,29 @@
+# End-to-end test of the SLD fast simulation (sld_edm4hep.fastsim) in the Key4hep stack:
+# geometry/encoding/feature unit tests, then HepMC3 -> stand-in ONNX model -> scipy ODE solver -> EDM4hep (podio),
+# read back and checked. No trained weights and no training code are needed.
+name: fastsim end-to-end
+
+on:
+  push:
+    paths: ["sld_edm4hep/fastsim/**", "tests/test_fastsim.py", "scripts/run_key4hep.sh", ".github/workflows/fastsim.yml"]
+  pull_request:
+    paths: ["sld_edm4hep/fastsim/**", "tests/test_fastsim.py", "scripts/run_key4hep.sh", ".github/workflows/fastsim.yml"]
+  schedule:
+    - cron: "0 5 * * 1"          # weekly: the Key4hep stack on CVMFS changes underneath
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cvmfs-contrib/github-action-cvmfs@v4
+        with:
+          cvmfs_repositories: "sw.hsf.org"
+      - name: pytest inside the Key4hep container
+        env:
+          SLD_DATA: ${{ runner.temp }}/sld-data
+        run: |
+          mkdir -p "$SLD_DATA"
+          scripts/run_key4hep.sh python -m pytest -v -p no:cacheprovider tests/test_fastsim.py
