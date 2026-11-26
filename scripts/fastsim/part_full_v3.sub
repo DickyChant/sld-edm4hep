@@ -1,0 +1,19 @@
+# particle network v3 (charged reco slots = encoded d0, z0, sigma_d0), full fine-tune from the ALEPH no-pt-cut teacher
+universe                 = vanilla
+executable               = run_train.sh
+environment              = "CODE=code_v4.tgz DATA=sld_mc_v3"
+arguments                = sld_part_full_v3 sld_part_v3 --init ../cms-flow-evt/trained_models/aleph_noptcut/cms_part_best_ep176.ckpt --attn torch-meff --no-swa --patience 20 --min-epochs 30 --limit-val-batches 20
+output                   = logs/part_full_v3.$(ClusterId).out
+error                    = logs/part_full_v3.$(ClusterId).err
+log                      = logs/part_full_v3.$(ClusterId).log
+request_gpus             = 1
+request_cpus             = 4
+request_memory           = 16000
+request_disk             = 16 GB
++MaxRuntime              = 86400
+requirements             = regexp("A100|H100|H200", GPUs_DeviceName) && !regexp("MIG", GPUs_DeviceName)
+MY.WantOS                = "el9"
+should_transfer_files    = YES
+when_to_transfer_output  = ON_EXIT
+transfer_output_files    = summary.txt
+queue

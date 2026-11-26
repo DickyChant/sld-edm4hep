@@ -56,3 +56,11 @@ units, and the parameter orderings.
 
 Lengths are in mm, energies in GeV, following EDM4hep. The reconstructed-particle energy
 is |p| (the SLD banks carry no mass hypothesis).
+
+## Fast simulation (in progress)
+
+`sld_edm4hep/fastsim/` trains and runs a Parnassus (flow-matching) model of the SLD detector response:
+generator-level events (EDM4hep `MCParticles` or HepMC3) → SLD-like EDM4hep with the same collection names as the
+data conversion, including track impact parameters and their errors. Method, status and validation are in
+[docs/FASTSIM.md](docs/FASTSIM.md); operations scripts are in `scripts/fastsim/`. The end-to-end test
+(`tests/test_fastsim.py`, CI workflow `fastsim`) runs in the Key4hep stack with a stand-in model.
